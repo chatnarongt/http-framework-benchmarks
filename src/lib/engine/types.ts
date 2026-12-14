@@ -10,7 +10,8 @@ export type TestType =
 	| "update-one"
 	| "update-many"
 	| "delete-one"
-	| "delete-many";
+	| "delete-many"
+	| "ws-echo-db";
 
 export const ALL_TEST_TYPES: TestType[] = [
 	"plaintext",
@@ -23,6 +24,7 @@ export const ALL_TEST_TYPES: TestType[] = [
 	"update-many",
 	"delete-one",
 	"delete-many",
+	"ws-echo-db",
 ];
 
 export function extractRepoName(urlOrPath: string): string {

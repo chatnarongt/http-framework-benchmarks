@@ -210,7 +210,10 @@ async function phaseRunSingleTest(
 	const { store, config, gate } = s;
 	const typeVus = config.typeWorkloads?.[testType]?.vus ?? config.vus;
 	const typeRecords = config.typeWorkloads?.[testType]?.totalRecords ?? config.totalRecords;
-	const testNeedsDb = testType !== "plaintext" && testType !== "json";
+	const testNeedsDb =
+		testType !== "plaintext" &&
+		testType !== "json" &&
+		testType !== "ws-echo-db";
 	const seedData = testType !== "create-one" && testType !== "create-many";
 	const warmupSeconds = config.warmupSeconds ?? DEFAULT_BENCHMARK_CONFIG.warmupSeconds;
 	const cooldownSeconds = config.cooldownSeconds ?? DEFAULT_BENCHMARK_CONFIG.cooldownSeconds;

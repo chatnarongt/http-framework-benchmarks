@@ -193,9 +193,32 @@ export function parseK6Summary(output: string): {
 		const jsonStr = output.substring(startIdx + startMarker.length, endIdx).trim();
 		const data = JSON.parse(jsonStr);
 
+		// WS runs emit no http_reqs; their throughput lives in ws_messages.
+		const wsMessages = data.metrics?.ws_messages?.values;
+		const isWsRun = !data.metrics?.http_reqs && !!wsMessages;
 		const httpReqs = data.metrics?.http_reqs?.values;
 		const httpDuration = data.metrics?.http_req_duration?.values;
 		const httpFailed = data.metrics?.http_req_failed?.values;
+
+		if (isWsRun) {
+			// k6/ws exposes per-message throughput as ws_msgs_sent/ws_msgs_received
+			// (messages/s), not an http_reqs analogue; session setup latency lives
+			// in ws_connecting. Sent<received is impossible, so errors = sent-received.
+			const msgsSent = data.metrics?.ws_msgs_sent?.values;
+			const msgsReceived = data.metrics?.ws_msgs_received?.values;
+			const connecting = data.metrics?.ws_connecting?.values;
+			const sentCount = msgsSent?.count || 0;
+			const receivedCount = msgsReceived?.count || 0;
+			const throughput = msgsSent?.rate || wsMessages?.rate || 0;
+			return {
+				totalRequests: sentCount,
+				requestPerSecond: Number(throughput.toFixed(2)),
+				latencyAverageMs: Number((connecting?.avg || 0).toFixed(4)),
+				latencyMaxMs: Number((connecting?.max || 0).toFixed(4)),
+				latencyMinMs: Number((connecting?.min || 0).toFixed(4)),
+				errorCount: Math.max(0, sentCount - receivedCount),
+			};
+		}
 
 		return {
 			totalRequests: httpReqs?.count || 0,

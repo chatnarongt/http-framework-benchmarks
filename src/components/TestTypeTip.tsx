@@ -21,6 +21,8 @@ export const TEST_TYPE_DETAILS: Record<TestType, string> = {
 		"GET /bench/delete-one?id=1..N. Seeded. Each id is deleted once. Warmup runs read-one instead.",
 	"delete-many":
 		"GET /bench/delete-many with 20 id params. Seeded. N/20 requests, 20 consecutive ids each. Warmup runs read-one instead.",
+	"ws-echo-db":
+		"WS /bench/ws (persistent socket per VU). N insert messages total, server inserts into world and echoes back. Measures WebSocket + DB path.",
 };
 
 export const testTypeTipId = (type: TestType) => `tip-${type}`;
